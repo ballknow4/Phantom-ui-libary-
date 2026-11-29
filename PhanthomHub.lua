@@ -1,6 +1,29 @@
+--[[
+    ZINC v1.5.0 | SINGLE-FILE ROBLOX UI LIBRARY
+
+    INSTALL:
+      1. Create ONE LocalScript in StarterPlayer > StarterPlayerScripts.
+      2. Paste this entire file into it.
+      3. Press Play.
+
+    IMPORTANT:
+      - No ModuleScript is required.
+      - No separate starter LocalScript is required.
+      - No require() call is needed.
+      - Edit the section marked "EDITABLE SETUP" near the bottom.
+
+    RAYFIELD-STYLE WORKFLOW:
+      local Window = Zinc:CreateWindow({...})
+      local Tab = Window:CreateTab("HOME", "house")
+      local Section = Tab:CreateSection("General")
+      Section:CreateToggle({...})
+
+    This is a UI library for your own Roblox Studio experience.
+]]
+
 --========================================================
--- ZINC v1.4.9 | CORE-LESS LIBRARY + MOBILE + LUCIDE
--- ModuleScript for YOUR Roblox Studio experience. Require it from a LocalScript.
+-- ZINC v1.5.0 | SINGLE-FILE LIBRARY + MOBILE + LUCIDE
+-- Standalone LocalScript for YOUR Roblox Studio experience. No ModuleScript or require() needed.
 -- UI-only demo controls; callbacks do not modify other games.
 -- Default palette: light black, dark grey, and grey.
 --========================================================
@@ -237,7 +260,7 @@ function Zinc:CreateWindow(config)
 
     local Window = {
         Brand = tostring(config.Name or config.Brand or "Zinc"),
-        Version = "1.4.9",
+        Version = "1.5.0",
         Flags = {},
         CurrentTheme = config.Theme or "Zinc",
         Layout = "CompactPanels",
@@ -2776,5 +2799,170 @@ function Zinc:CreateWindow(config)
     return Window
 end
 
--- Return the library so this file can be used as a Roblox ModuleScript.
-return Zinc
+-- Library definition ends here. The editable window setup continues below.
+
+--========================================================
+-- EDITABLE SETUP | THIS IS THE PART YOU CUSTOMIZE
+-- This file already contains the Zinc library above.
+-- Put this ONE LocalScript in StarterPlayer > StarterPlayerScripts.
+-- No ModuleScript, ReplicatedStorage setup, or require() is needed.
+--========================================================
+
+
+--========================================================
+-- OPTIONAL LUCIDE ICON SETUP
+--========================================================
+-- Upload the generated ZincLucideAtlas.png to Roblox and paste its
+-- image asset ID below. Paste the generated icon map entries into the
+-- table below. The icon builder's output starts with `return {` and ends
+-- with `}`; copy ONLY the entries between those lines into this table.
+-- This keeps the runtime library in ONE LocalScript; no icon-map ModuleScript
+-- is needed. Roblox still requires the atlas PNG to be uploaded as an image.
+--
+-- Example entry:
+-- ["house"] = Vector2.new(0, 0),
+--
+-- Once configured, use official Lucide names like "house", "search",
+-- "gamepad-2", "shield-check", etc. in CreateTab / CreateSection / controls.
+-- The script can still run without an atlas; standard glyph and Roblox
+-- asset ID icons continue to work.
+
+local ZINC_LUCIDE_ATLAS = nil -- Example: "rbxassetid://1234567890"
+local ZINC_LUCIDE_ICON_MAP = {
+    -- Paste the generated Lucide icon map entries here.
+}
+
+-- Create your own window.
+local Window = Zinc:CreateWindow({
+    Name = "Zinc",
+    Theme = "Zinc", -- Zinc, Dark, Light, Coffee, or Purple
+    ToggleKey = Enum.KeyCode.RightShift,
+    MobileBreakpoint = 760,
+    BrandingText = "ZINC CLIENT",
+    LucideAtlas = ZINC_LUCIDE_ATLAS,
+    LucideIconMap = ZINC_LUCIDE_ICON_MAP,
+    DisplayOptions = {
+        FPS = true,
+        Ping = true,
+        Branding = true,
+    },
+
+    -- LucideAtlas and LucideIconMap are set above from this same file.
+})
+
+--========================================================
+-- CLIENT PANEL (the controls from your screenshot)
+--========================================================
+
+local Client = Window:CreateTab("CLIENT", "user-round")
+local ClientSettings = Client:CreateSection("Client Settings")
+
+ClientSettings:CreateToggle({
+    Name = "SHOW FPS",
+    Default = Window:GetDisplayOption("FPS"),
+    Callback = function(enabled)
+        Window:SetDisplayOption("FPS", enabled)
+    end,
+})
+
+ClientSettings:CreateToggle({
+    Name = "SHOW PING",
+    Default = Window:GetDisplayOption("Ping"),
+    Callback = function(enabled)
+        Window:SetDisplayOption("Ping", enabled)
+    end,
+})
+
+ClientSettings:CreateToggle({
+    Name = "SHOW BRANDING",
+    Default = Window:GetDisplayOption("Branding"),
+    Callback = function(enabled)
+        Window:SetDisplayOption("Branding", enabled)
+    end,
+})
+
+ClientSettings:CreateKeybind({
+    Name = "DEMO KEYBIND",
+    Default = Enum.KeyCode.G,
+    Callback = function(key)
+        Window:Notify({
+            Title = "Keybind pressed",
+            Content = key.Name .. " was pressed.",
+            Duration = 2,
+        })
+    end,
+})
+
+ClientSettings:CreateButton({
+    Name = "SHOW NOTIFICATION",
+    Callback = function()
+        Window:Notify({
+            Title = "Zinc",
+            Content = "Your notification button works!",
+            Duration = 3,
+        })
+    end,
+})
+
+--========================================================
+-- SEARCH PANEL
+-- Keep this line in your project. It searches all of your tabs
+-- and automatically includes controls that you add afterwards.
+--========================================================
+
+Window:CreateSearchPanel("SEARCH")
+
+--========================================================
+-- YOUR OWN TABS
+-- Rename these, remove them, or copy this pattern to add more.
+-- This uses a Rayfield-style flow: Window -> Tab -> Section -> Controls.
+--========================================================
+
+local Main = Window:CreateTab("MAIN", "house")
+local MainSection = Main:CreateSection("My first section")
+
+MainSection:CreateToggle({
+    Name = "MY FIRST TOGGLE",
+    Default = false,
+    Callback = function(enabled)
+        print("My first toggle:", enabled)
+    end,
+})
+
+MainSection:CreateButton({
+    Name = "MY FIRST BUTTON",
+    Callback = function()
+        Window:Notify({
+            Title = "Main tab",
+            Content = "You clicked your first button.",
+            Duration = 2,
+        })
+    end,
+})
+
+local Settings = Window:CreateTab("SETTINGS", "sliders-horizontal")
+local SettingsSection = Settings:CreateSection("My settings")
+
+SettingsSection:CreateSlider({
+    Name = "EXAMPLE SLIDER",
+    Min = 0,
+    Max = 100,
+    Default = 50,
+    Callback = function(value)
+        print("Slider value:", value)
+    end,
+})
+
+SettingsSection:CreateDropdown({
+    Name = "EXAMPLE DROPDOWN",
+    Options = {"Low", "Medium", "High"},
+    Default = "Medium",
+    Callback = function(choice)
+        print("Selected:", choice)
+    end,
+})
+
+-- Put the panels in a tidy left-to-right order on desktop.
+Window:ArrangeTabs()
+
+print("Zinc v1.5.0 standalone loaded.")
