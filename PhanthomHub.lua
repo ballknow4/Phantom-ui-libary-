@@ -1,5 +1,5 @@
 --[[
-    ZINC v1.5.0 | SINGLE-FILE ROBLOX UI LIBRARY
+    ZINC v1.5.1 | CUSTOMIZABLE SINGLE-FILE ROBLOX UI LIBRARY
 
     INSTALL:
       1. Create ONE LocalScript in StarterPlayer > StarterPlayerScripts.
@@ -10,7 +10,7 @@
       - No ModuleScript is required.
       - No separate starter LocalScript is required.
       - No require() call is needed.
-      - Edit the section marked "EDITABLE SETUP" near the bottom.
+      - Edit the section marked "YOUR CUSTOM UI STARTS HERE" near the bottom.
 
     RAYFIELD-STYLE WORKFLOW:
       local Window = Zinc:CreateWindow({...})
@@ -18,13 +18,13 @@
       local Section = Tab:CreateSection("General")
       Section:CreateToggle({...})
 
-    This is a UI library for your own Roblox Studio experience.
+    This is a customizable UI library for your own Roblox Studio experience. Add your own tabs, sections, and controls in the setup area.
 ]]
 
 --========================================================
--- ZINC v1.5.0 | SINGLE-FILE LIBRARY + MOBILE + LUCIDE
+-- ZINC v1.5.1 | SINGLE-FILE LIBRARY + MOBILE + LUCIDE
 -- Standalone LocalScript for YOUR Roblox Studio experience. No ModuleScript or require() needed.
--- UI-only demo controls; callbacks do not modify other games.
+-- Reusable UI controls; put your own game logic inside their callbacks.
 -- Default palette: light black, dark grey, and grey.
 --========================================================
 
@@ -260,7 +260,7 @@ function Zinc:CreateWindow(config)
 
     local Window = {
         Brand = tostring(config.Name or config.Brand or "Zinc"),
-        Version = "1.5.0",
+        Version = "1.5.1",
         Flags = {},
         CurrentTheme = config.Theme or "Zinc",
         Layout = "CompactPanels",
@@ -2799,170 +2799,192 @@ function Zinc:CreateWindow(config)
     return Window
 end
 
--- Library definition ends here. The editable window setup continues below.
-
 --========================================================
--- EDITABLE SETUP | THIS IS THE PART YOU CUSTOMIZE
--- This file already contains the Zinc library above.
--- Put this ONE LocalScript in StarterPlayer > StarterPlayerScripts.
--- No ModuleScript, ReplicatedStorage setup, or require() is needed.
+-- ZINC v1.5.1 | YOUR CUSTOM UI STARTS HERE
+--========================================================
+-- This is the only part you need to edit to build your UI.
+-- The library above already contains the window system, mobile layout,
+-- global search, themes, notifications, controls, and icon support.
+--
+-- BASIC STRUCTURE:
+--   Window -> Tab -> Section -> Controls
+--
+-- You can create as many tabs and sections as your project needs.
+-- There is NO built-in CLIENT/CORE panel and no pre-made feature list.
+-- The SEARCH panel is created automatically and searches every control
+-- you add to every tab.
 --========================================================
 
-
---========================================================
 -- OPTIONAL LUCIDE ICON SETUP
---========================================================
--- Upload the generated ZincLucideAtlas.png to Roblox and paste its
--- image asset ID below. Paste the generated icon map entries into the
--- table below. The icon builder's output starts with `return {` and ends
--- with `}`; copy ONLY the entries between those lines into this table.
--- This keeps the runtime library in ONE LocalScript; no icon-map ModuleScript
--- is needed. Roblox still requires the atlas PNG to be uploaded as an image.
---
--- Example entry:
--- ["house"] = Vector2.new(0, 0),
---
--- Once configured, use official Lucide names like "house", "search",
--- "gamepad-2", "shield-check", etc. in CreateTab / CreateSection / controls.
--- The script can still run without an atlas; standard glyph and Roblox
--- asset ID icons continue to work.
+-- To use Lucide names such as "house", "search", "gamepad-2", or
+-- "shield-check", upload the generated atlas PNG to Roblox and set its
+-- asset ID below. Paste the generated icon map entries into the table.
+-- This setup is optional. Roblox image asset IDs and text/glyph icons
+-- can still be used without a Lucide atlas.
 
 local ZINC_LUCIDE_ATLAS = nil -- Example: "rbxassetid://1234567890"
 local ZINC_LUCIDE_ICON_MAP = {
-    -- Paste the generated Lucide icon map entries here.
+    -- Paste generated entries here, for example:
+    -- ["house"] = Vector2.new(0, 0),
 }
 
--- Create your own window.
+-- CREATE YOUR WINDOW
 local Window = Zinc:CreateWindow({
-    Name = "Zinc",
-    Theme = "Zinc", -- Zinc, Dark, Light, Coffee, or Purple
-    ToggleKey = Enum.KeyCode.RightShift,
-    MobileBreakpoint = 760,
-    BrandingText = "ZINC CLIENT",
+    Name = "My UI",                         -- Name shown by the library
+    Theme = "Zinc",                         -- Zinc, Dark, Light, Coffee, Purple
+    ToggleKey = Enum.KeyCode.RightShift,     -- PC show/hide key
+    MobileBreakpoint = 760,                  -- Switch to mobile layout below this width
+    BrandingText = "MY UI",
+    DisplayOptions = {
+        FPS = false,
+        Ping = false,
+        Branding = false,
+    },
     LucideAtlas = ZINC_LUCIDE_ATLAS,
     LucideIconMap = ZINC_LUCIDE_ICON_MAP,
-    DisplayOptions = {
-        FPS = true,
-        Ping = true,
-        Branding = true,
-    },
-
-    -- LucideAtlas and LucideIconMap are set above from this same file.
 })
 
---========================================================
--- CLIENT PANEL (the controls from your screenshot)
---========================================================
-
-local Client = Window:CreateTab("CLIENT", "user-round")
-local ClientSettings = Client:CreateSection("Client Settings")
-
-ClientSettings:CreateToggle({
-    Name = "SHOW FPS",
-    Default = Window:GetDisplayOption("FPS"),
-    Callback = function(enabled)
-        Window:SetDisplayOption("FPS", enabled)
-    end,
-})
-
-ClientSettings:CreateToggle({
-    Name = "SHOW PING",
-    Default = Window:GetDisplayOption("Ping"),
-    Callback = function(enabled)
-        Window:SetDisplayOption("Ping", enabled)
-    end,
-})
-
-ClientSettings:CreateToggle({
-    Name = "SHOW BRANDING",
-    Default = Window:GetDisplayOption("Branding"),
-    Callback = function(enabled)
-        Window:SetDisplayOption("Branding", enabled)
-    end,
-})
-
-ClientSettings:CreateKeybind({
-    Name = "DEMO KEYBIND",
-    Default = Enum.KeyCode.G,
-    Callback = function(key)
-        Window:Notify({
-            Title = "Keybind pressed",
-            Content = key.Name .. " was pressed.",
-            Duration = 2,
-        })
-    end,
-})
-
-ClientSettings:CreateButton({
-    Name = "SHOW NOTIFICATION",
-    Callback = function()
-        Window:Notify({
-            Title = "Zinc",
-            Content = "Your notification button works!",
-            Duration = 3,
-        })
-    end,
-})
-
---========================================================
--- SEARCH PANEL
--- Keep this line in your project. It searches all of your tabs
--- and automatically includes controls that you add afterwards.
---========================================================
-
+-- Keep global search enabled. It automatically indexes tabs, sections,
+-- and controls that you create below this line.
 Window:CreateSearchPanel("SEARCH")
 
 --========================================================
--- YOUR OWN TABS
--- Rename these, remove them, or copy this pattern to add more.
--- This uses a Rayfield-style flow: Window -> Tab -> Section -> Controls.
+-- ADD YOUR OWN TABS AND CONTROLS BELOW
 --========================================================
+-- Starter example:
+-- Rename this tab/section, replace its controls, or delete this example
+-- and create your own tabs using the same pattern.
 
-local Main = Window:CreateTab("MAIN", "house")
-local MainSection = Main:CreateSection("My first section")
+local HomeTab = Window:CreateTab("HOME", "house")
+local HomeSection = HomeTab:CreateSection("GET STARTED")
 
-MainSection:CreateToggle({
-    Name = "MY FIRST TOGGLE",
-    Default = false,
-    Callback = function(enabled)
-        print("My first toggle:", enabled)
-    end,
+HomeSection:CreateParagraph({
+    Title = "Your UI starts here",
+    Content = "Rename this tab and section, then add your own buttons, toggles, sliders, and other controls below.",
 })
 
-MainSection:CreateButton({
-    Name = "MY FIRST BUTTON",
+-- EXAMPLE: BUTTON
+HomeSection:CreateButton({
+    Name = "Example button",
     Callback = function()
         Window:Notify({
-            Title = "Main tab",
-            Content = "You clicked your first button.",
+            Title = "Button clicked",
+            Content = "Replace this callback with your own code.",
             Duration = 2,
         })
     end,
 })
 
-local Settings = Window:CreateTab("SETTINGS", "sliders-horizontal")
-local SettingsSection = Settings:CreateSection("My settings")
-
-SettingsSection:CreateSlider({
-    Name = "EXAMPLE SLIDER",
-    Min = 0,
-    Max = 100,
-    Default = 50,
-    Callback = function(value)
-        print("Slider value:", value)
+-- EXAMPLE: TOGGLE
+HomeSection:CreateToggle({
+    Name = "Example toggle",
+    Default = false,
+    Callback = function(enabled)
+        print("Example toggle:", enabled)
+        -- Put the code you want to run when the toggle changes here.
     end,
 })
 
-SettingsSection:CreateDropdown({
-    Name = "EXAMPLE DROPDOWN",
-    Options = {"Low", "Medium", "High"},
-    Default = "Medium",
-    Callback = function(choice)
-        print("Selected:", choice)
-    end,
-})
+--========================================================
+-- COPY-AND-EDIT CONTROL EXAMPLES
+--========================================================
+-- Uncomment the examples you need, or copy them into another section.
+-- These are all UI controls; put your own game code inside callbacks.
 
--- Put the panels in a tidy left-to-right order on desktop.
+-- SLIDER:
+-- HomeSection:CreateSlider({
+--     Name = "Walk speed setting",
+--     Min = 0,
+--     Max = 100,
+--     Increment = 1,
+--     Default = 16,
+--     Callback = function(value)
+--         print("Slider value:", value)
+--     end,
+-- })
+
+-- DROPDOWN (one choice):
+-- HomeSection:CreateDropdown({
+--     Name = "Choose a mode",
+--     Options = {"Easy", "Normal", "Hard"},
+--     Default = "Normal",
+--     Callback = function(choice)
+--         print("Selected:", choice)
+--     end,
+-- })
+
+-- MULTI-SELECT (more than one choice):
+-- HomeSection:CreateMultiSelector({
+--     Name = "Choose options",
+--     Options = {"Option A", "Option B", "Option C"},
+--     Default = {"Option A"},
+--     Callback = function(selectedItems)
+--         print("Selected options:", table.concat(selectedItems, ", "))
+--     end,
+-- })
+
+-- TEXTBOX:
+-- HomeSection:CreateTextbox({
+--     Name = "Your text",
+--     Placeholder = "Type something...",
+--     Default = "",
+--     Callback = function(value, enterPressed)
+--         print("Entered:", value, enterPressed)
+--     end,
+-- })
+
+-- KEYBIND:
+-- HomeSection:CreateKeybind({
+--     Name = "Example keybind",
+--     Default = Enum.KeyCode.G,
+--     Callback = function(key)
+--         print("Pressed:", key.Name)
+--     end,
+-- })
+
+-- COLOR PICKER:
+-- HomeSection:CreateColorPicker({
+--     Name = "Choose a color",
+--     Default = Color3.fromRGB(180, 180, 190),
+--     Callback = function(color)
+--         print("Picked color:", color)
+--     end,
+-- })
+
+-- LABEL:
+-- HomeSection:CreateLabel("A simple line of text", "info")
+
+-- PARAGRAPH:
+-- HomeSection:CreateParagraph({
+--     Title = "Information",
+--     Content = "Put a longer description here.",
+-- })
+
+-- DIVIDER:
+-- HomeSection:CreateDivider()
+
+-- PROGRESS BAR:
+-- local Progress = HomeSection:CreateProgress({
+--     Name = "Loading progress",
+--     Default = 25,
+-- })
+-- Progress:Set(75) -- Set the progress to a number from 0 to 100.
+
+--========================================================
+-- ADD MORE TABS LIKE THIS
+--========================================================
+-- local SettingsTab = Window:CreateTab("SETTINGS", "settings")
+-- local SettingsSection = SettingsTab:CreateSection("Preferences")
+-- SettingsSection:CreateToggle({
+--     Name = "Enable option",
+--     Default = true,
+--     Callback = function(enabled)
+--         print("Option enabled:", enabled)
+--     end,
+-- })
+
+-- Arrange your panels neatly on desktop. On phones, Zinc switches to
+-- its mobile navigation and touch-friendly panel layout automatically.
 Window:ArrangeTabs()
 
-print("Zinc v1.5.0 standalone loaded.")
+print("Zinc v1.5.1 customizable standalone loaded.")
